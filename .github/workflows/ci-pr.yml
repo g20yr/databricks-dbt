@@ -24,6 +24,7 @@ jobs:
         run: bash scripts/ci/run_quality_gates.sh
 
       - name: Bundle validate (optional)
+        continue-on-error: true
         env:
           DATABRICKS_HOST: https://example.cloud.databricks.com
           DATABRICKS_TOKEN: ci-bundle-validate-placeholder
