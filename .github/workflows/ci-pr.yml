@@ -44,6 +44,7 @@ jobs:
 
   slim-build:
     needs: quality-gates
+    if: ${{ github.event_name == 'pull_request' && secrets.DBT_DATABRICKS_HOST != '' }}
     runs-on: ubuntu-latest
     env:
       CI_SKIP_QUALITY_GATES: "true"

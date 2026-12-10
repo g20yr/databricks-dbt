@@ -80,14 +80,9 @@ ci_slim_build() {
   export DBT_TARGET="${DBT_TARGET:-ci}"
 
   if ! ci_has_warehouse_credentials; then
-    echo "Warehouse credentials not set; skipping slim build (compile-only fallback)."
-    if [[ -d "${state_dir}" ]] && [[ -f "${state_dir}/manifest.json" ]]; then
-      uv run dbt build --select state:modified+ --defer --state "${state_dir}" --target ci || \
-        uv run dbt compile --select state:modified+ --defer --state "${state_dir}" --target ci
-    else
-      echo "No baseline manifest at ${state_dir}; running compile for full project."
-      uv run dbt compile --target ci
-    fi
+    local gates_target="${DBT_GATES_TARGET:-gates}"
+    echo "Warehouse credentials not set; skipping slim build (parse-only fallback on ${gates_target})."
+    uv run dbt parse --target "${gates_target}"
     return 0
   fi
 
