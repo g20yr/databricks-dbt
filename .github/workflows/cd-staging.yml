@@ -31,7 +31,7 @@ jobs:
           path: state/main
           key: dbt-manifest-main-${{ github.sha }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dbt-manifest-main
           path: state/main/manifest.json
