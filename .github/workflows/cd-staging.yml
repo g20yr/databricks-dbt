@@ -19,19 +19,19 @@ jobs:
       DBT_DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
       DBT_DATABRICKS_CATALOG: ${{ vars.DBT_STG_CATALOG }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
       - run: bash scripts/ci/run_cd_build.sh
 
       - name: Save manifest for PR slim CI
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: state/main
           key: dbt-manifest-main-${{ github.sha }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dbt-manifest-main
           path: state/main/manifest.json
@@ -49,6 +49,6 @@ jobs:
       DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
       DATABRICKS_CLI_PROFILE: DEFAULT
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: databricks/setup-cli@main
       - run: bash scripts/ci/bundle_deploy.sh stg

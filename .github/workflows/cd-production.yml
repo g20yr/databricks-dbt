@@ -26,8 +26,8 @@ jobs:
       DBT_DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
       DBT_DATABRICKS_CATALOG: ${{ vars.DBT_PROD_CATALOG }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
       - uses: databricks/setup-cli@main
       - run: bash scripts/ci/run_cd_build.sh
       - run: bash scripts/ci/bundle_deploy.sh prod

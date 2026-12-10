@@ -2,6 +2,16 @@
 store_operations:
   target: oauth
   outputs:
+    # No secrets: used by scripts/ci/run_quality_gates.sh on PR CI.
+    gates:
+      type: databricks
+      catalog: dev
+      schema: default
+      host: "{{ env_var('DBT_DATABRICKS_HOST', 'https://placeholder.cloud.databricks.com') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
+      token: "{{ env_var('DBT_DATABRICKS_TOKEN', 'ci-placeholder') }}"
+      threads: 1
+
     default:
       type: databricks
       catalog: "{{ env_var('DBT_DATABRICKS_CATALOG', 'dev') }}"

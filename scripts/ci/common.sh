@@ -23,10 +23,11 @@ ci_install() {
 }
 
 ci_quality_gates() {
-  uv run dbt parse
-  uv run dbt lint
-  uv run dbt compile
-  uv run dbt test --select test_type:unit
+  local gates_target="${DBT_GATES_TARGET:-gates}"
+  uv run dbt parse --target "${gates_target}"
+  uv run dbt lint --target "${gates_target}"
+  uv run dbt compile --target "${gates_target}"
+  uv run dbt test --select test_type:unit --target "${gates_target}"
   if find checks -maxdepth 1 -name '*.sql' -print -quit 2>/dev/null | grep -q .; then
     uv run dbt check
   else
