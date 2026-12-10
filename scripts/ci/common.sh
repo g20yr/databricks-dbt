@@ -79,9 +79,7 @@ ci_slim_build() {
   local state_dir="${1:-${REPO_ROOT}/state/main}"
 
   if ! ci_has_warehouse_credentials; then
-    local gates_target="${DBT_GATES_TARGET:-gates}"
-    echo "Warehouse credentials not set; skipping slim build (parse-only fallback on ${gates_target})."
-    uv run dbt parse --target "${gates_target}"
+    echo "Warehouse credentials not set; skipping slim build (quality-gates already validated the project)."
     return 0
   fi
 
