@@ -77,7 +77,6 @@ ci_has_warehouse_credentials() {
 
 ci_slim_build() {
   local state_dir="${1:-${REPO_ROOT}/state/main}"
-  export DBT_TARGET="${DBT_TARGET:-ci}"
 
   if ! ci_has_warehouse_credentials; then
     local gates_target="${DBT_GATES_TARGET:-gates}"
@@ -85,6 +84,8 @@ ci_slim_build() {
     uv run dbt parse --target "${gates_target}"
     return 0
   fi
+
+  export DBT_TARGET="${DBT_TARGET:-ci}"
 
   if [[ -d "${state_dir}" ]] && [[ -f "${state_dir}/manifest.json" ]]; then
     if git diff --name-only "${GITHUB_BASE_REF:-origin/main}"...HEAD 2>/dev/null | grep -q '^seeds/'; then
