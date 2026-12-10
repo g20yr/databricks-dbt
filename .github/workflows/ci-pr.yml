@@ -24,10 +24,15 @@ jobs:
         run: bash scripts/ci/run_quality_gates.sh
 
       - name: Bundle validate (optional)
+        env:
+          DATABRICKS_HOST: https://example.cloud.databricks.com
+          DATABRICKS_TOKEN: ci-bundle-validate-placeholder
         run: |
           if [[ ! -f databricks.local.yml ]]; then
             printf '%s\n' '# CI stub' 'variables: {}' > databricks.local.yml
           fi
+          mkdir -p ~/.databricks
+          printf '%s\n' '[DEFAULT]' "host = ${DATABRICKS_HOST}" "token = ${DATABRICKS_TOKEN}" > ~/.databrickscfg
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | bash
           export PATH="$HOME/.databricks/bin:$PATH"
           databricks bundle validate -t dev \

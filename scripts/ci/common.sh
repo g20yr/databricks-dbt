@@ -51,6 +51,10 @@ ci_bundle_validate() {
 variables: {}
 EOF
   fi
+  export DATABRICKS_HOST="${DATABRICKS_HOST:-${DATABRICKS_BUNDLE_HOST:-https://example.cloud.databricks.com}}"
+  export DATABRICKS_TOKEN="${DATABRICKS_TOKEN:-ci-bundle-validate-placeholder}"
+  mkdir -p "${HOME}/.databricks"
+  printf '%s\n' '[DEFAULT]' "host = ${DATABRICKS_HOST}" "token = ${DATABRICKS_TOKEN}" > "${HOME}/.databrickscfg"
   databricks bundle validate -t dev \
     --var="databricks_host=${DATABRICKS_BUNDLE_HOST:-https://example.cloud.databricks.com}" \
     --var="warehouse_id=${DATABRICKS_WAREHOUSE_ID:-placeholder}" \
