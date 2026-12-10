@@ -20,7 +20,7 @@ jobs:
       DBT_DATABRICKS_CATALOG: ${{ vars.DBT_STG_CATALOG }}
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
       - run: bash scripts/ci/run_cd_build.sh
