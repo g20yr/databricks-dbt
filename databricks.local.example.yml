@@ -9,6 +9,8 @@ variables:
     default: YOUR_SQL_WAREHOUSE_ID
   catalog:
     default: dev
+  showcase_spark_node_type_id:
+    default: YOUR_NODE_TYPE_ID
 
 targets:
   dev:

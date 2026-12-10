@@ -1,0 +1,108 @@
+# Reference job demonstrating Lakeflow / Databricks Workflow task types.
+# Manual trigger: databricks bundle run store_operations__orch__task_showcase -t dev
+# See docs/lakeflow-task-types.md for the full matrix (UI-only / SaaS tasks documented there).
+
+resources:
+  jobs:
+    store_operations__orch__task_showcase:
+      name: store_operations__orch__task_showcase
+      description: "[orch] Demo SQL, If/else, Notebook, dbt, For each, Spark Python, Run job."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: orch
+        pipeline: task_showcase
+      parameters:
+        - name: showcase_catalog
+          default: dev
+        - name: foreach_schemas
+          default: '["silver","gold"]'
+      job_clusters:
+        - job_cluster_key: showcase_spark
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            num_workers: 0
+            node_type_id: ${var.showcase_spark_node_type_id}
+            spark_conf:
+              spark.databricks.cluster.profile: singleNode
+              spark.master: local[*]
+            custom_tags:
+              ResourceClass: SingleNode
+              project: store_operations
+              role: showcase
+      tasks:
+        - task_key: sql_schema_counts
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/scripts/sql/showcase_schema_table_count.sql
+              source: WORKSPACE
+
+        - task_key: condition_safe_to_continue
+          depends_on:
+            - task_key: sql_schema_counts
+          condition_task:
+            op: LESS_THAN
+            left: "{{job.repair_count}}"
+            right: "25"
+
+        - task_key: notebook_catalog_overview
+          depends_on:
+            - task_key: condition_safe_to_continue
+              outcome: "true"
+          notebook_task:
+            notebook_path: ${workspace.file_path}/notebooks/showcase/catalog_overview
+            base_parameters:
+              catalog: "{{job.parameters.showcase_catalog}}"
+            source: WORKSPACE
+
+        - task_key: dbt_parse_only
+          depends_on:
+            - task_key: notebook_catalog_overview
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt parse
+
+        - task_key: foreach_schema_notebook
+          depends_on:
+            - task_key: dbt_parse_only
+          for_each_task:
+            inputs: "{{job.parameters.foreach_schemas}}"
+            concurrency: 2
+            task:
+              task_key: foreach_schema_iteration
+              notebook_task:
+                notebook_path: ${workspace.file_path}/notebooks/showcase/foreach_schema
+                source: WORKSPACE
+                base_parameters:
+                  catalog: "{{job.parameters.showcase_catalog}}"
+                  schema: "{{input}}"
+
+        - task_key: spark_python_gold_count
+          depends_on:
+            - task_key: foreach_schema_notebook
+          job_cluster_key: showcase_spark
+          spark_python_task:
+            python_file: ${workspace.file_path}/scripts/showcase/hello_spark.py
+            parameters:
+              - "{{job.parameters.showcase_catalog}}"
+
+        - task_key: run_dq_worker
+          depends_on:
+            - task_key: spark_python_gold_count
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__dq.id}
+
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18

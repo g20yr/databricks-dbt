@@ -39,6 +39,15 @@ variables:
   dev_sandbox_schema_prefix:
     description: Prefix for ephemeral dev/test UC schemas (weekly cleanup)
     default: dev_sandbox
+  showcase_spark_node_type_id:
+    description: Node type for task-showcase Spark Python cluster (set in databricks.local.yml)
+    default: i3.xlarge
+  lakeflow_pipeline_id:
+    description: Optional Lakeflow SDP pipeline ID for pipeline_task demos (see docs)
+    default: ""
+  databricks_dashboard_id:
+    description: Optional Lakeflow dashboard ID for dashboard_task demos (see docs)
+    default: ""
 
 targets:
   dev:

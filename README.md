@@ -56,6 +56,7 @@ docs/ci-cd.md           Secrets & pipeline setup
 | Doc | Topic |
 |-----|--------|
 | [docs/macros.md](docs/macros.md) | Delta maintenance (OPTIMIZE, VACUUM, ZORDER) & utilities |
+| [docs/lakeflow-task-types.md](docs/lakeflow-task-types.md) | Lakeflow Job task types + showcase workflow |
 | [docs/architecture.md](docs/architecture.md) | Medallion flow, profiles, orchestration |
 | [docs/ci-cd.md](docs/ci-cd.md) | GitHub Actions + Azure DevOps |
 | [docs/azure-devops-variables.md](docs/azure-devops-variables.md) | Variable group setup |
