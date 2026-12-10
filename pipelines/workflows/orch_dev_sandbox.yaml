@@ -1,0 +1,18 @@
+# role: orch | pipeline: dev_sandbox
+id: store_operations__orch__dev_sandbox
+description: Orchestrator — dev sandbox build/test, then DQ worker.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: dev_sandbox_build
+    run: uv run python scripts/run_workflow.py worker_dev_sandbox
+
+  - id: dq_worker
+    run: uv run python scripts/run_workflow.py worker_dq
+    needs: [dev_sandbox_build]

@@ -6,6 +6,17 @@ sources:
     tables:
       - name: store
       - name: calendar
+      - name: employee
+  - name: raw_inventory
+    schema: raw_inventory
+    tables:
+      - name: product
+      - name: stock_snapshot
+  - name: raw_promo
+    schema: raw_promo
+    tables:
+      - name: promotion
+      - name: promo_redemption
   - name: raw_pos
     schema: raw_pos
     tables:
@@ -47,6 +58,22 @@ models:
     columns:
       - name: punch_id
         data_tests: [not_null, unique]
+  - name: slv_product
+    columns:
+      - name: product_sku
+        data_tests: [not_null, unique]
+  - name: slv_stock_snapshot
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null, unique]
+  - name: slv_promotion
+    columns:
+      - name: promo_id
+        data_tests: [not_null, unique]
+  - name: slv_promo_redemption
+    columns:
+      - name: redemption_id
+        data_tests: [not_null, unique]
   - name: dim_store
     columns:
       - name: store_id
@@ -54,6 +81,10 @@ models:
   - name: dim_date
     columns:
       - name: date_day
+        data_tests: [not_null, unique]
+  - name: dim_product
+    columns:
+      - name: product_sku
         data_tests: [not_null, unique]
   - name: fct_pos_sales
     columns:
@@ -72,6 +103,10 @@ models:
   - name: fct_labor_hours
     columns:
       - name: shift_id
+        data_tests: [not_null, unique]
+  - name: fct_promo_redemption
+    columns:
+      - name: redemption_id
         data_tests: [not_null, unique]
   - name: agg_store_daily
     data_tests:

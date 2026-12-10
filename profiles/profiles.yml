@@ -58,3 +58,13 @@ store_operations:
       http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
       auth_type: oauth
       threads: 4
+
+    # Ephemeral dev/test → dev_sandbox_<layer> schemas (weekly cleanup job).
+    dev_sandbox:
+      type: databricks
+      catalog: "{{ env_var('DBT_DATABRICKS_CATALOG', 'dev') }}"
+      schema: "{{ env_var('DBT_DEV_SANDBOX_SCHEMA', 'dev_sandbox') }}"
+      host: "{{ env_var('DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      auth_type: oauth
+      threads: 4

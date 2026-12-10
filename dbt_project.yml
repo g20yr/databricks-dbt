@@ -10,16 +10,37 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  use_sandbox_schema: false
+  dev_sandbox_retention_days: 7
+  # Delta maintenance (OPTIMIZE / VACUUM / ANALYZE) — see docs/macros.md
+  delta_vacuum_retain_hours: 168
+  databricks_skip_optimize: false
+  skip_delta_vacuum: false
+  skip_delta_analyze: false
+  delta_maintenance_dry_run: false
+  delta_maintenance_log_detail: false
+
 seeds:
   store_operations:
     raw_shared:
       +schema: raw_shared
+      +tags: [raw, shared]
     raw_pos:
       +schema: raw_pos
+      +tags: [raw, pos]
     raw_gaming:
       +schema: raw_gaming
+      +tags: [raw, gaming]
     raw_labor:
       +schema: raw_labor
+      +tags: [raw, labor]
+    raw_inventory:
+      +schema: raw_inventory
+      +tags: [raw, inventory]
+    raw_promo:
+      +schema: raw_promo
+      +tags: [raw, promo]
 
 models:
   store_operations:
@@ -27,6 +48,16 @@ models:
     silver:
       +schema: silver
       +tags: [silver]
+      pos:
+        +tags: [pos]
+      gaming:
+        +tags: [gaming]
+      labor:
+        +tags: [labor]
+      inventory:
+        +tags: [inventory]
+      promo:
+        +tags: [promo]
     gold:
       +schema: gold
       +static_analysis: strict

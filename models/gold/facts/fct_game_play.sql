@@ -1,4 +1,9 @@
-{{ config(**delta_managed(incremental=true, unique_key='session_id', tags=['gold', 'fact', 'gaming'])) }}
+{{ config(**delta_managed(
+    incremental=true,
+    unique_key='session_id',
+    zorder=['store_id', 'business_date'],
+    tags=['gold', 'fact', 'gaming', 'delta_maintenance'],
+)) }}
 
 select
     session_id,

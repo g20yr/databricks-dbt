@@ -1,0 +1,14 @@
+# role: orch | pipeline: maintenance
+id: store_operations__orch__weekly_sandbox_cleanup
+description: Orchestrator — weekly dev_sandbox_* schema cleanup.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: cleanup_worker
+    run: uv run python scripts/run_workflow.py worker_sandbox_cleanup

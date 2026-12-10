@@ -1,0 +1,12 @@
+# role: worker | layer: quality
+id: store_operations__worker__dq
+description: Python DQ smoke checks after a build.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_DATABRICKS_HOST
+
+steps:
+  - id: dq_python
+    run: uv run python scripts/dq/run_post_build_checks.py --catalog "${DBT_DATABRICKS_CATALOG:-dev}"

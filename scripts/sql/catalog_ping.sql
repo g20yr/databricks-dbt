@@ -1,0 +1,1 @@
+SELECT current_catalog() AS active_catalog;

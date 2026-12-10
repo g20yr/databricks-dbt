@@ -1,8 +1,12 @@
-# Copy to databricks.vars.yml (gitignored) and fill in for local bundle deploy.
-# CI/CD sets bundle variables via pipeline secrets / -var flags instead.
+# Copy to databricks.local.yml (recommended) or pass --var flags.
+# See databricks.local.example.yml for the full override file shape.
 
 variables:
-  databricks_host: https://YOUR_WORKSPACE.cloud.databricks.com
-  databricks_cli_profile: YOUR_CLI_PROFILE
-  warehouse_id: YOUR_SQL_WAREHOUSE_ID
-  catalog: dev
+  databricks_host:
+    default: https://YOUR_WORKSPACE.cloud.databricks.com
+  databricks_cli_profile:
+    default: YOUR_CLI_PROFILE
+  warehouse_id:
+    default: YOUR_SQL_WAREHOUSE_ID
+  catalog:
+    default: dev

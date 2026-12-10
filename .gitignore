@@ -16,6 +16,8 @@ target/
 # Secrets & local bundle overrides
 .env
 databricks.vars.yml
+databricks.*.vars.yml
+databricks.local.yml
 profiles/.user.yml
 
 # Databricks bundle local state

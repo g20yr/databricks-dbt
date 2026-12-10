@@ -1,0 +1,26 @@
+# role: worker | layer: dev_sandbox
+id: store_operations__worker__dev_sandbox_build
+description: Build silver + gold into dev_sandbox_* schemas and run tests.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: deps
+    run: uv run dbt deps
+
+  - id: seed_sandbox
+    run: uv run dbt seed --target dev_sandbox --vars '{"use_sandbox_schema": true}'
+    needs: [deps]
+
+  - id: build_sandbox
+    run: uv run dbt build --select path:models/silver path:models/gold --target dev_sandbox --vars '{"use_sandbox_schema": true}'
+    needs: [seed_sandbox]
+
+  - id: test_sandbox
+    run: uv run dbt test --target dev_sandbox --vars '{"use_sandbox_schema": true}'
+    needs: [build_sandbox]

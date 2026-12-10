@@ -1,0 +1,18 @@
+# role: orch | pipeline: medallion
+id: store_operations__orch__medallion
+description: Orchestrator — silver worker then gold worker (no dbt commands here).
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: silver_worker
+    run: uv run python scripts/run_workflow.py silver
+
+  - id: gold_worker
+    run: uv run python scripts/run_workflow.py gold
+    needs: [silver_worker]

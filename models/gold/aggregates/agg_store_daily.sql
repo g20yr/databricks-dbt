@@ -1,4 +1,9 @@
-{{ config(**delta_managed(incremental=true, unique_key=['store_id', 'business_date'], tags=['gold', 'aggregate'])) }}
+{{ config(**delta_managed(
+    incremental=true,
+    unique_key=['store_id', 'business_date'],
+    zorder=['store_id', 'business_date'],
+    tags=['gold', 'aggregate', 'delta_maintenance'],
+)) }}
 
 with pos as (
 

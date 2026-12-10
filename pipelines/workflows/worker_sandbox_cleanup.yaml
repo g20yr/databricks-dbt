@@ -1,0 +1,18 @@
+# role: worker | layer: maintenance
+id: store_operations__worker__sandbox_cleanup
+description: Drop dev_sandbox_* schemas via dbt run-operation.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: deps
+    run: uv run dbt deps
+
+  - id: cleanup
+    run: uv run dbt run-operation cleanup_dev_sandbox_schemas --target dev_sandbox
+    needs: [deps]

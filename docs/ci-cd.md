@@ -96,4 +96,4 @@ export DATABRICKS_CATALOG=dev
 bash scripts/ci/bundle_deploy.sh dev
 ```
 
-Jobs deployed: `store_operations_silver`, `store_operations_gold`, `store_operations_medallion` (orchestrator only).
+Jobs deployed: workers (`store_operations__worker__*`) and orchestrators (`store_operations__orch__*`). Medallion orchestrator chains silver → gold only.

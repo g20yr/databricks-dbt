@@ -1,0 +1,6 @@
+employee_id,store_id,job_role,full_name,hire_date,is_active,updated_at
+EMP-001,ST001,server,Jordan Lee,2022-04-01,true,2025-12-01T08:00:00
+EMP-002,ST001,bartender,Avery Kim,2021-11-15,true,2025-12-01T08:00:00
+EMP-003,ST002,shift_lead,Riley Chen,2020-07-20,true,2025-12-02T08:00:00
+EMP-004,ST003,server,Morgan Patel,2023-01-10,true,2025-12-03T08:00:00
+EMP-005,ST002,game_attendant,Taylor Brooks,2024-05-05,false,2025-11-15T08:00:00

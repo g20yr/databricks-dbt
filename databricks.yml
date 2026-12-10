@@ -1,9 +1,14 @@
 # Databricks Asset Bundles — override variables per environment (see databricks.vars.example.yml).
 bundle:
   name: store_operations
+  # Jobs removed from resources/*.yml are destroyed on the next `bundle deploy`
+  # (terraform state). scripts/ci/bundle_deploy.sh also runs bundle_prune_orphan_jobs.sh
+  # for legacy jobs outside the current deployment state.
 
 include:
   - resources/*.yml
+  # Optional gitignored overrides for personal workspace deploy (see databricks.local.example.yml).
+  - databricks.local.yml
 
 sync:
   exclude:
@@ -31,6 +36,9 @@ variables:
   catalog:
     description: Unity Catalog name for job runs
     default: dev
+  dev_sandbox_schema_prefix:
+    description: Prefix for ephemeral dev/test UC schemas (weekly cleanup)
+    default: dev_sandbox
 
 targets:
   dev:

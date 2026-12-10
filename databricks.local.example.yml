@@ -1,0 +1,19 @@
+# Copy to databricks.local.yml (gitignored) for local bundle deploy.
+
+variables:
+  databricks_host:
+    default: https://YOUR_WORKSPACE.cloud.databricks.com
+  databricks_cli_profile:
+    default: YOUR_CLI_PROFILE
+  warehouse_id:
+    default: YOUR_SQL_WAREHOUSE_ID
+  catalog:
+    default: dev
+
+targets:
+  dev:
+    workspace:
+      host: https://YOUR_WORKSPACE.cloud.databricks.com
+      profile: YOUR_CLI_PROFILE
+    variables:
+      catalog: dev

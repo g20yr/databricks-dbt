@@ -31,5 +31,5 @@ jobs:
       - uses: databricks/setup-cli@main
       - run: bash scripts/ci/run_cd_build.sh
       - run: bash scripts/ci/bundle_deploy.sh prod
-      - run: databricks bundle run store_operations_medallion -t prod
+      - run: databricks bundle run store_operations__orch__medallion -t prod
         continue-on-error: true

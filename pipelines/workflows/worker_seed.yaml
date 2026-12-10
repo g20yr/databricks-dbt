@@ -1,0 +1,18 @@
+# role: worker | layer: raw
+id: store_operations__worker__seed
+description: Load all raw seeds.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: deps
+    run: uv run dbt deps
+
+  - id: seed
+    run: uv run dbt seed
+    needs: [deps]

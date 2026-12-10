@@ -1,5 +1,5 @@
-# Local workflow: gold dimensions, facts, and aggregates (assumes silver is current).
-id: store_operations_gold
+# role: worker | layer: gold
+id: store_operations__worker__gold
 description: Build gold layer models and tests after silver is up to date.
 
 env:

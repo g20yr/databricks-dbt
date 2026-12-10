@@ -1,5 +1,5 @@
-# Orchestrates silver then gold (no dbt commands here).
-id: store_operations_medallion
+# role: orch | pipeline: medallion (alias for orch_medallion.yaml)
+id: store_operations__orch__medallion
 description: Run the silver workflow, then the gold workflow.
 
 env:

@@ -1,0 +1,7 @@
+product_sku,product_name,category,unit_cost_cents,is_active,updated_at
+FOOD-BURGER,Angus Burger,food,450,true,2025-12-01T00:00:00
+FOOD-WINGS,Buffalo Wings,food,680,true,2025-12-01T00:00:00
+FOOD-PIZZA,Personal Pizza,food,520,true,2025-12-01T00:00:00
+DRINK-SODA,Fountain Soda,beverage,85,true,2025-12-01T00:00:00
+DRINK-BEER,Draft Beer,beverage,210,true,2025-12-01T00:00:00
+GAME-60MIN,60 Minute Play Card,gaming,1200,true,2025-12-01T00:00:00

@@ -1,0 +1,37 @@
+# Scheduled maintenance orchestrators.
+
+resources:
+  jobs:
+    store_operations__orch__weekly_sandbox_cleanup:
+      name: store_operations__orch__weekly_sandbox_cleanup
+      description: "[orch] Weekly cleanup of dev_sandbox_* schemas (tests, dev builds)."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: orch
+        pipeline: maintenance
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * SUN"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: run_sandbox_cleanup_worker
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__sandbox_cleanup.id}
+
+    store_operations__orch__weekly_delta_maintenance:
+      name: store_operations__orch__weekly_delta_maintenance
+      description: "[orch] Weekly OPTIMIZE / ANALYZE / VACUUM for delta_maintenance models."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: orch
+        pipeline: maintenance
+      schedule:
+        quartz_cron_expression: "0 0 7 ? * SUN"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: run_delta_maintenance_worker
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__delta_maintenance.id}

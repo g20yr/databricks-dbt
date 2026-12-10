@@ -27,7 +27,7 @@ Use this before making the repository **public** on GitHub.
 
 1. Create service principal / CI token with least-privilege UC grants
 2. Run `bash scripts/ci/bundle_deploy.sh dev` with local `databricks.vars.yml` after first clone
-3. Point schedules at `store_operations_medallion` in each workspace
+3. Point schedules at `store_operations__orch__medallion` (and optional `store_operations__orch__weekly_sandbox_cleanup`) in each workspace
 
 ## License
 

@@ -1,5 +1,5 @@
-# Local workflow: raw seeds + silver layer (managed Delta, incremental merge).
-id: store_operations_silver
+# role: worker | layer: silver (alias — prefer worker_* / orch_* names)
+id: store_operations__worker__silver
 description: Seed simulated raw schemas and build silver models on Databricks.
 
 env:

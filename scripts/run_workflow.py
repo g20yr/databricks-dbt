@@ -47,7 +47,7 @@ def main() -> None:
         "workflow",
         nargs="?",
         default="medallion",
-        help="Workflow name without .yaml (silver, gold, medallion)",
+        help="Workflow name without .yaml (e.g. orch_medallion, worker_dev_sandbox, silver)",
     )
     parser.add_argument(
         "--target",

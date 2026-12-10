@@ -20,7 +20,9 @@ uv sync
 cp .env.example .env          # fill in host, http_path, catalog — never commit
 export DBT_PROFILES_DIR=./profiles
 uv run dbt debug --target oauth   # or dev with PAT
-uv run python scripts/run_workflow.py medallion
+uv run python scripts/run_workflow.py orch_medallion
+# Dev builds in isolated schemas: docs/dev-sandbox.md
+uv run python scripts/run_workflow.py orch_dev_sandbox
 ```
 
 ## Unity Catalog layout
@@ -53,6 +55,7 @@ docs/ci-cd.md           Secrets & pipeline setup
 
 | Doc | Topic |
 |-----|--------|
+| [docs/macros.md](docs/macros.md) | Delta maintenance (OPTIMIZE, VACUUM, ZORDER) & utilities |
 | [docs/architecture.md](docs/architecture.md) | Medallion flow, profiles, orchestration |
 | [docs/ci-cd.md](docs/ci-cd.md) | GitHub Actions + Azure DevOps |
 | [docs/azure-devops-variables.md](docs/azure-devops-variables.md) | Variable group setup |
@@ -90,7 +93,7 @@ export DATABRICKS_CATALOG=dev
 bash scripts/ci/bundle_deploy.sh dev
 ```
 
-Jobs: `store_operations_silver`, `store_operations_gold`, `store_operations_medallion`.
+Jobs use `__worker__` / `__orch__` prefixes — e.g. `store_operations__worker__silver`, `store_operations__orch__medallion`, `store_operations__orch__weekly_sandbox_cleanup`.
 
 ## Publishing this repo
 

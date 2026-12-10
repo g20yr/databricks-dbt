@@ -1,0 +1,76 @@
+# Orchestrator jobs — chain workers via run_job_task or sql_task only (no medallion dbt steps).
+# Tags: role=orch
+
+resources:
+  jobs:
+    store_operations__orch__medallion:
+      name: store_operations__orch__medallion
+      description: "[orch] SQL healthcheck → silver worker → gold worker."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: orch
+        pipeline: medallion
+      tasks:
+        - task_key: warehouse_healthcheck
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/scripts/sql/warehouse_healthcheck.sql
+              source: WORKSPACE
+
+        - task_key: run_silver_worker
+          depends_on:
+            - task_key: warehouse_healthcheck
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__silver.id}
+
+        - task_key: run_gold_worker
+          depends_on:
+            - task_key: run_silver_worker
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__gold.id}
+
+    store_operations__orch__dev_sandbox:
+      name: store_operations__orch__dev_sandbox
+      description: "[orch] Build + test in dev_sandbox_* schemas, then DQ worker."
+      max_concurrent_runs: 2
+      tags:
+        project: store_operations
+        role: orch
+        pipeline: dev_sandbox
+      tasks:
+        - task_key: run_dev_sandbox_build
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__dev_sandbox_build.id}
+
+        - task_key: run_dq_worker
+          depends_on:
+            - task_key: run_dev_sandbox_build
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__dq.id}
+
+    store_operations__orch__quality_gate:
+      name: store_operations__orch__quality_gate
+      description: "[orch] Silver build, sandbox tests, and DQ smoke checks."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: orch
+        pipeline: quality
+      tasks:
+        - task_key: run_silver_worker
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__silver.id}
+
+        - task_key: run_test_sandbox
+          depends_on:
+            - task_key: run_silver_worker
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__test_sandbox.id}
+
+        - task_key: run_dq_worker
+          depends_on:
+            - task_key: run_test_sandbox
+          run_job_task:
+            job_id: ${resources.jobs.store_operations__worker__dq.id}

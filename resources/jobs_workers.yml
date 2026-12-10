@@ -1,0 +1,219 @@
+# Worker jobs — execute dbt (not orchestrators). Tags: role=worker
+
+resources:
+  jobs:
+    store_operations__worker__seed:
+      name: store_operations__worker__seed
+      description: "[worker] Load raw seeds only."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: worker
+        layer: raw
+      tasks:
+        - task_key: dbt_seed
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt seed
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__silver:
+      name: store_operations__worker__silver
+      description: "[worker] Seeds (if needed) and silver layer build."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: worker
+        layer: silver
+      tasks:
+        - task_key: dbt_silver
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt seed
+              - dbt build --select path:models/silver
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__gold:
+      name: store_operations__worker__gold
+      description: "[worker] Gold dimensions, facts, and aggregates."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: worker
+        layer: gold
+      tasks:
+        - task_key: dbt_gold
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt build --select path:models/gold
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__test_sandbox:
+      name: store_operations__worker__test_sandbox
+      description: "[worker] dbt tests against dev_sandbox_* schemas."
+      max_concurrent_runs: 2
+      tags:
+        project: store_operations
+        role: worker
+        layer: quality
+      tasks:
+        - task_key: dbt_test_sandbox
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt test --target dev_sandbox
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__dev_sandbox_build:
+      name: store_operations__worker__dev_sandbox_build
+      description: "[worker] Full medallion build into dev_sandbox_* schemas."
+      max_concurrent_runs: 2
+      tags:
+        project: store_operations
+        role: worker
+        layer: dev_sandbox
+      tasks:
+        - task_key: dbt_dev_sandbox
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt seed --target dev_sandbox
+              - dbt build --select path:models/silver path:models/gold --target dev_sandbox
+              - dbt test --target dev_sandbox
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__sandbox_cleanup:
+      name: store_operations__worker__sandbox_cleanup
+      description: "[worker] Drop dev_sandbox_* schemas (see cleanup_dev_sandbox_schemas macro)."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: worker
+        layer: maintenance
+      tasks:
+        - task_key: cleanup_sandbox
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt run-operation cleanup_dev_sandbox_schemas --target dev_sandbox
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__delta_maintenance:
+      name: store_operations__worker__delta_maintenance
+      description: "[worker] OPTIMIZE / ANALYZE / VACUUM for models tagged delta_maintenance."
+      max_concurrent_runs: 1
+      tags:
+        project: store_operations
+        role: worker
+        layer: maintenance
+      tasks:
+        - task_key: dbt_delta_maintenance
+          environment_key: dbt_serverless
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: default
+            commands:
+              - dbt deps
+              - dbt run-operation run_delta_maintenance_by_tag
+      environments:
+        - environment_key: dbt_serverless
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt==2.0.18
+
+    store_operations__worker__dq:
+      name: store_operations__worker__dq
+      description: "[worker] SQL warehouse DQ smoke checks (python DQ runs in local pipelines)."
+      max_concurrent_runs: 2
+      tags:
+        project: store_operations
+        role: worker
+        layer: quality
+      tasks:
+        - task_key: sql_healthcheck
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/scripts/sql/warehouse_healthcheck.sql
+              source: WORKSPACE
+        - task_key: sql_catalog_ping
+          depends_on:
+            - task_key: sql_healthcheck
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/scripts/sql/catalog_ping.sql
+              source: WORKSPACE

@@ -1,4 +1,9 @@
-{{ config(**delta_managed(incremental=true, unique_key='line_id', tags=['gold', 'fact', 'pos'])) }}
+{{ config(**delta_managed(
+    incremental=true,
+    unique_key='line_id',
+    zorder=['store_id', 'business_date'],
+    tags=['gold', 'fact', 'pos', 'delta_maintenance'],
+)) }}
 
 with lines as (
 
