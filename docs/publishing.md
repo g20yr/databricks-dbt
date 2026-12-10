@@ -4,6 +4,7 @@ Use this before making the repository **public** on GitHub.
 
 ## Repository hygiene
 
+- [ ] When creating the **empty** GitHub repo, set **hash algorithm** to match your local repo (`git rev-parse --show-object-format` → usually `sha1`; this project tracks `main` as **sha256** on GitHub). A mismatch causes `fatal: the receiving end does not support this repository's hash algorithm`.
 - [ ] Run `git status` — ensure **no** `.env`, `databricks.vars.yml`, `.databricks/`, `logs/`, `target/`, or `state/main/manifest.json`
 - [ ] Search for private hostnames: `rg -i 'dbc-[a-f0-9]|artifactory|autodesk|@autodesk'`
 - [ ] Generate `uv.lock` from PyPI only ([docs/dependencies.md](dependencies.md))
