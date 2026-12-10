@@ -1,0 +1,30 @@
+repos:
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.5.21
+    hooks:
+      # Run `uv lock` manually and commit uv.lock before release (see docs/dependencies.md).
+      - id: uv-sync
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: dbt-parse
+        name: dbt parse
+        entry: uv run dbt parse
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: dbt-lint
+        name: dbt lint
+        entry: uv run dbt lint
+        language: system
+        pass_filenames: false
+        always_run: true

@@ -1,0 +1,22 @@
+# Local workflow: gold dimensions, facts, and aggregates (assumes silver is current).
+id: store_operations_gold
+description: Build gold layer models and tests after silver is up to date.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: deps
+    run: uv run dbt deps
+
+  - id: build_gold
+    run: uv run dbt build --select path:models/gold
+    needs: [deps]
+
+  - id: test_gold
+    run: uv run dbt test --select path:models/gold
+    needs: [build_gold]

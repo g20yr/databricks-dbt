@@ -1,0 +1,62 @@
+# Azure DevOps — PR validation (path: azure-pipelines/ci-pr.yml).
+# Link variable group: dbt-databricks-ci (see docs/ci-cd.md).
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: dbt-databricks-ci
+  - name: DBT_PROFILES_DIR
+    value: $(System.DefaultWorkingDirectory)/profiles
+  - name: DBT_TARGET
+    value: ci
+
+stages:
+  - stage: quality_gates
+    displayName: Quality gates
+    jobs:
+      - job: gates
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - script: |
+              curl -LsSf https://astral.sh/uv/install.sh | sh
+              echo "##vso[task.prependpath]$HOME/.local/bin"
+            displayName: Install uv
+          - script: bash scripts/ci/run_quality_gates.sh
+            displayName: parse, lint, compile, unit tests
+
+  - stage: slim_build
+    displayName: Slim PR build
+    dependsOn: quality_gates
+    jobs:
+      - job: slim
+        variables:
+          DBT_CI_SCHEMA: ci_pr_$(System.PullRequest.PullRequestId)
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - script: |
+              curl -LsSf https://astral.sh/uv/install.sh | sh
+              echo "##vso[task.prependpath]$HOME/.local/bin"
+            displayName: Install uv
+          - task: Cache@2
+            inputs:
+              key: dbt-manifest | main
+              path: state/main
+            displayName: Restore main manifest
+          - script: bash scripts/ci/run_slim_pr_build.sh
+            displayName: state modified+ build
+            env:
+              CI_SKIP_QUALITY_GATES: "true"
+              DBT_DATABRICKS_HOST: $(DBT_DATABRICKS_HOST)
+              DBT_DATABRICKS_HTTP_PATH: $(DBT_DATABRICKS_HTTP_PATH)
+              DBT_DATABRICKS_TOKEN: $(DBT_DATABRICKS_TOKEN)
+              DBT_DATABRICKS_CATALOG: $(DBT_DATABRICKS_CATALOG)

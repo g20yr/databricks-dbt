@@ -1,0 +1,4 @@
+store_id,store_name,region,city,opened_date
+ST001,Dave and Busters Dallas,North Texas,Dallas,2018-03-15
+ST002,Dave and Busters Houston,Gulf Coast,Houston,2019-06-01
+ST003,Dave and Busters Austin,Central Texas,Austin,2020-11-20

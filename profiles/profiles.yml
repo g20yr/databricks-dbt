@@ -1,0 +1,60 @@
+# Local & CI: export DBT_PROFILES_DIR="${PWD}/profiles"
+store_operations:
+  target: oauth
+  outputs:
+    default:
+      type: databricks
+      catalog: "{{ env_var('DBT_DATABRICKS_CATALOG', 'dev') }}"
+      schema: default
+      host: "{{ env_var('DBT_HOST') }}"
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      threads: 4
+
+    ci:
+      type: databricks
+      catalog: "{{ env_var('DBT_DATABRICKS_CATALOG', 'dev') }}"
+      schema: "{{ env_var('DBT_CI_SCHEMA', 'ci_shared') }}"
+      host: "{{ env_var('DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DBT_DATABRICKS_TOKEN') }}"
+      threads: 4
+
+    dev:
+      type: databricks
+      catalog: dev
+      schema: default
+      host: "{{ env_var('DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DBT_DATABRICKS_TOKEN') }}"
+      auth_type: databricks_cli
+      threads: 4
+
+    stg:
+      type: databricks
+      catalog: stg
+      schema: default
+      host: "{{ env_var('DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DBT_DATABRICKS_TOKEN') }}"
+      auth_type: databricks_cli
+      threads: 4
+
+    prod:
+      type: databricks
+      catalog: prod
+      schema: default
+      host: "{{ env_var('DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DBT_DATABRICKS_TOKEN') }}"
+      auth_type: databricks_cli
+      threads: 4
+
+    oauth:
+      type: databricks
+      catalog: "{{ env_var('DBT_DATABRICKS_CATALOG', 'dev') }}"
+      schema: default
+      host: "{{ env_var('DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      auth_type: oauth
+      threads: 4

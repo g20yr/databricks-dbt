@@ -1,0 +1,28 @@
+# Python / uv
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv
+
+# dbt
+dbt_packages/
+dbt_internal_packages/
+logs/
+target/
+
+# Secrets & local bundle overrides
+.env
+databricks.vars.yml
+profiles/.user.yml
+
+# Databricks bundle local state
+.databricks
+
+# CI manifest cache (published from CD, not committed)
+state/main/manifest.json
+
+# Never commit personal bundle state
+*.databricks.bak

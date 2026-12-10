@@ -1,0 +1,17 @@
+# Root Azure DevOps entry — register this repo and set pipeline path to azure-pipelines/ci-pr.yml
+# or cd-staging.yml per environment. See docs/ci-cd.md.
+
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: |
+      echo "Configure Azure DevOps pipelines to use:"
+      echo "  azure-pipelines/ci-pr.yml"
+      echo "  azure-pipelines/cd-staging.yml"
+      echo "  azure-pipelines/cd-production.yml"
+      echo "See docs/ci-cd.md"
+    displayName: Pipeline pointer

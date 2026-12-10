@@ -1,0 +1,61 @@
+# Databricks Asset Bundles — override variables per environment (see databricks.vars.example.yml).
+bundle:
+  name: store_operations
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - .venv
+    - target
+    - logs
+    - dbt_packages
+    - "**/__pycache__"
+    - .env
+    - state
+    - .github
+    - azure-pipelines
+    - docs
+
+variables:
+  databricks_host:
+    description: Workspace URL (https://<workspace>.cloud.databricks.com)
+    default: https://YOUR_WORKSPACE.cloud.databricks.com
+  databricks_cli_profile:
+    description: Local Databricks CLI profile name (not used in CI)
+    default: DEFAULT
+  warehouse_id:
+    description: SQL warehouse ID (not the full HTTP path)
+    default: REPLACE_WITH_WAREHOUSE_ID
+  catalog:
+    description: Unity Catalog name for job runs
+    default: dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.databricks_host}
+      profile: ${var.databricks_cli_profile}
+    variables:
+      catalog: dev
+
+  stg:
+    mode: production
+    workspace:
+      host: ${var.databricks_host}
+      profile: ${var.databricks_cli_profile}
+      root_path: /Workspace/shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: stg
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.databricks_host}
+      profile: ${var.databricks_cli_profile}
+      root_path: /Workspace/shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: prod

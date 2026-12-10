@@ -1,0 +1,54 @@
+name: CD — staging
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-build-and-manifest:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/profiles
+      DBT_TARGET: stg
+      DBT_DATABRICKS_HOST: ${{ secrets.DBT_DATABRICKS_HOST }}
+      DBT_DATABRICKS_HTTP_PATH: ${{ secrets.DBT_DATABRICKS_HTTP_PATH }}
+      DBT_DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
+      DBT_DATABRICKS_CATALOG: ${{ vars.DBT_STG_CATALOG }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: bash scripts/ci/run_cd_build.sh
+
+      - name: Save manifest for PR slim CI
+        uses: actions/cache/save@v4
+        with:
+          path: state/main
+          key: dbt-manifest-main-${{ github.sha }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-manifest-main
+          path: state/main/manifest.json
+          retention-days: 90
+
+  deploy-databricks-bundle:
+    needs: dbt-build-and-manifest
+    runs-on: ubuntu-latest
+    if: ${{ vars.DEPLOY_DATABRICKS_BUNDLE == 'true' }}
+    env:
+      DATABRICKS_BUNDLE_HOST: ${{ secrets.DATABRICKS_BUNDLE_HOST }}
+      DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+      DATABRICKS_CATALOG: ${{ vars.DBT_STG_CATALOG }}
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_BUNDLE_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
+      DATABRICKS_CLI_PROFILE: DEFAULT
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: bash scripts/ci/bundle_deploy.sh stg

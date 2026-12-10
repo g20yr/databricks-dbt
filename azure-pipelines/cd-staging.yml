@@ -1,0 +1,56 @@
+# Azure DevOps — merge to main (staging). Path: azure-pipelines/cd-staging.yml
+# Variable group: dbt-databricks-ci
+trigger:
+  branches:
+    include:
+      - main
+      - master
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: dbt-databricks-ci
+  - name: DBT_PROFILES_DIR
+    value: $(System.DefaultWorkingDirectory)/profiles
+  - name: DBT_TARGET
+    value: stg
+
+stages:
+  - stage: build_stg
+    jobs:
+      - job: dbt
+        steps:
+          - checkout: self
+          - script: |
+              curl -LsSf https://astral.sh/uv/install.sh | sh
+              echo "##vso[task.prependpath]$HOME/.local/bin"
+            displayName: Install uv
+          - script: bash scripts/ci/run_cd_build.sh
+            env:
+              DBT_DATABRICKS_HOST: $(DBT_DATABRICKS_HOST)
+              DBT_DATABRICKS_HTTP_PATH: $(DBT_DATABRICKS_HTTP_PATH)
+              DBT_DATABRICKS_TOKEN: $(DBT_DATABRICKS_TOKEN)
+              DBT_DATABRICKS_CATALOG: $(DBT_STG_CATALOG)
+          - publish: state/main/manifest.json
+            artifact: dbt-manifest-main
+
+  - stage: deploy_bundle
+    dependsOn: build_stg
+    condition: and(succeeded(), eq(variables['DEPLOY_DATABRICKS_BUNDLE'], 'true'))
+    jobs:
+      - job: bundle
+        steps:
+          - checkout: self
+          - script: |
+              curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | bash
+              echo "##vso[task.prependpath]$HOME/.databricks/bin"
+            displayName: Install Databricks CLI
+          - script: bash scripts/ci/bundle_deploy.sh stg
+            env:
+              DATABRICKS_BUNDLE_HOST: $(DATABRICKS_BUNDLE_HOST)
+              DATABRICKS_WAREHOUSE_ID: $(DATABRICKS_WAREHOUSE_ID)
+              DATABRICKS_CATALOG: $(DBT_STG_CATALOG)
+              DATABRICKS_HOST: $(DATABRICKS_BUNDLE_HOST)
+              DATABRICKS_TOKEN: $(DBT_DATABRICKS_TOKEN)
+              DATABRICKS_CLI_PROFILE: DEFAULT

@@ -1,0 +1,18 @@
+# Orchestrates silver then gold (no dbt commands here).
+id: store_operations_medallion
+description: Run the silver workflow, then the gold workflow.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: silver
+    run: uv run python scripts/run_workflow.py silver
+
+  - id: gold
+    run: uv run python scripts/run_workflow.py gold
+    needs: [silver]

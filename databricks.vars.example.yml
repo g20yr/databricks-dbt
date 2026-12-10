@@ -1,0 +1,8 @@
+# Copy to databricks.vars.yml (gitignored) and fill in for local bundle deploy.
+# CI/CD sets bundle variables via pipeline secrets / -var flags instead.
+
+variables:
+  databricks_host: https://YOUR_WORKSPACE.cloud.databricks.com
+  databricks_cli_profile: YOUR_CLI_PROFILE
+  warehouse_id: YOUR_SQL_WAREHOUSE_ID
+  catalog: dev

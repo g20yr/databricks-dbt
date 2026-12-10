@@ -1,0 +1,87 @@
+version: 2
+
+sources:
+  - name: raw_shared
+    schema: raw_shared
+    tables:
+      - name: store
+      - name: calendar
+  - name: raw_pos
+    schema: raw_pos
+    tables:
+      - name: pos_header
+      - name: pos_line
+  - name: raw_gaming
+    schema: raw_gaming
+    tables:
+      - name: game_session
+      - name: game_credit_event
+  - name: raw_labor
+    schema: raw_labor
+    tables:
+      - name: labor_shift
+      - name: labor_punch
+
+models:
+  - name: slv_pos_transaction
+    columns:
+      - name: transaction_id
+        data_tests: [not_null, unique]
+  - name: slv_pos_line_item
+    columns:
+      - name: line_id
+        data_tests: [not_null, unique]
+  - name: slv_game_session
+    columns:
+      - name: session_id
+        data_tests: [not_null, unique]
+  - name: slv_game_credit_event
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+  - name: slv_labor_shift
+    columns:
+      - name: shift_id
+        data_tests: [not_null, unique]
+  - name: slv_labor_punch
+    columns:
+      - name: punch_id
+        data_tests: [not_null, unique]
+  - name: dim_store
+    columns:
+      - name: store_id
+        data_tests: [not_null, unique]
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [not_null, unique]
+  - name: fct_pos_sales
+    columns:
+      - name: line_id
+        data_tests: [not_null, unique]
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_id
+  - name: fct_game_play
+    columns:
+      - name: session_id
+        data_tests: [not_null, unique]
+  - name: fct_labor_hours
+    columns:
+      - name: shift_id
+        data_tests: [not_null, unique]
+  - name: agg_store_daily
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, business_date]
+    columns:
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_id

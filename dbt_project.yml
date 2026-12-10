@@ -1,0 +1,38 @@
+name: store_operations
+
+profile: store_operations
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+macro-paths: ["macros"]
+check-paths: ["checks"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  store_operations:
+    raw_shared:
+      +schema: raw_shared
+    raw_pos:
+      +schema: raw_pos
+    raw_gaming:
+      +schema: raw_gaming
+    raw_labor:
+      +schema: raw_labor
+
+models:
+  store_operations:
+    +static_analysis: baseline
+    silver:
+      +schema: silver
+      +tags: [silver]
+    gold:
+      +schema: gold
+      +static_analysis: strict
+      dimensions:
+        +tags: [gold, dimension]
+      facts:
+        +tags: [gold, fact]
+      aggregates:
+        +tags: [gold, aggregate]

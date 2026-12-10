@@ -1,0 +1,20 @@
+[project]
+name = "store-operations-dbt"
+version = "0.1.0"
+description = "Enterprise reference dbt v2 + Databricks medallion project"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt>=2.0.18",
+    "pyyaml>=6.0",
+]
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.0",
+]

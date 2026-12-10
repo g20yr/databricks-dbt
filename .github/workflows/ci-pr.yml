@@ -1,0 +1,65 @@
+name: CI — PR validation
+
+on:
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-pr-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Quality gates (parse, lint, compile, unit tests)
+        run: bash scripts/ci/run_quality_gates.sh
+
+      - name: Bundle validate (optional)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | bash
+          export PATH="$HOME/.databricks/bin:$PATH"
+          databricks bundle validate -t dev \
+            --var="databricks_host=https://example.cloud.databricks.com" \
+            --var="warehouse_id=placeholder" \
+            --var="catalog=dev"
+
+  slim-build:
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    env:
+      CI_SKIP_QUALITY_GATES: "true"
+      DBT_PROFILES_DIR: ${{ github.workspace }}/profiles
+      DBT_TARGET: ci
+      DBT_DATABRICKS_HOST: ${{ secrets.DBT_DATABRICKS_HOST }}
+      DBT_DATABRICKS_HTTP_PATH: ${{ secrets.DBT_DATABRICKS_HTTP_PATH }}
+      DBT_DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
+      DBT_DATABRICKS_CATALOG: ${{ vars.DBT_DATABRICKS_CATALOG }}
+      DBT_CI_SCHEMA: ci_pr_${{ github.event.pull_request.number || 'local' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Restore manifest from main
+        uses: actions/cache/restore@v4
+        with:
+          path: state/main
+          key: dbt-manifest-main-${{ github.sha }}
+          restore-keys: |
+            dbt-manifest-main-
+
+      - name: Slim PR build
+        run: bash scripts/ci/run_slim_pr_build.sh

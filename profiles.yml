@@ -1,0 +1,13 @@
+# Databricks Workflow dbt tasks load this file from the project root.
+store_operations:
+  target: default
+  outputs:
+    default:
+      type: databricks
+      catalog: "{{ env_var('DBT_DATABRICKS_CATALOG', 'dev') }}"
+      schema: default
+      # Databricks dbt tasks set DBT_HOST / DBT_ACCESS_TOKEN; local runs may use DBT_DATABRICKS_* instead.
+      host: "{{ env_var('DBT_HOST', env_var('DBT_DATABRICKS_HOST')) }}"
+      token: "{{ env_var('DBT_ACCESS_TOKEN', env_var('DBT_DATABRICKS_TOKEN')) }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH') }}"
+      threads: 4

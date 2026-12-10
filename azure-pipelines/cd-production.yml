@@ -1,0 +1,45 @@
+# Azure DevOps — production (manual or release). Path: azure-pipelines/cd-production.yml
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: dbt-databricks-ci
+  - name: DBT_PROFILES_DIR
+    value: $(System.DefaultWorkingDirectory)/profiles
+  - name: DBT_TARGET
+    value: prod
+
+stages:
+  - stage: production
+    jobs:
+      - deployment: deploy_prod
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: |
+                    curl -LsSf https://astral.sh/uv/install.sh | sh
+                    echo "##vso[task.prependpath]$HOME/.local/bin"
+                  displayName: Install uv
+                - script: bash scripts/ci/run_cd_build.sh
+                  env:
+                    DBT_DATABRICKS_HOST: $(DBT_DATABRICKS_HOST)
+                    DBT_DATABRICKS_HTTP_PATH: $(DBT_DATABRICKS_HTTP_PATH)
+                    DBT_DATABRICKS_TOKEN: $(DBT_DATABRICKS_TOKEN)
+                    DBT_DATABRICKS_CATALOG: $(DBT_PROD_CATALOG)
+                - script: |
+                    curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | bash
+                    echo "##vso[task.prependpath]$HOME/.databricks/bin"
+                  displayName: Install Databricks CLI
+                - script: bash scripts/ci/bundle_deploy.sh prod
+                  env:
+                    DATABRICKS_BUNDLE_HOST: $(DATABRICKS_BUNDLE_HOST)
+                    DATABRICKS_WAREHOUSE_ID: $(DATABRICKS_WAREHOUSE_ID)
+                    DATABRICKS_CATALOG: $(DBT_PROD_CATALOG)
+                    DATABRICKS_HOST: $(DATABRICKS_BUNDLE_HOST)
+                    DATABRICKS_TOKEN: $(DBT_DATABRICKS_TOKEN)
+                    DATABRICKS_CLI_PROFILE: DEFAULT

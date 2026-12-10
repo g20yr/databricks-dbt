@@ -1,0 +1,26 @@
+# Local workflow: raw seeds + silver layer (managed Delta, incremental merge).
+id: store_operations_silver
+description: Seed simulated raw schemas and build silver models on Databricks.
+
+env:
+  load_dotenv: true
+  require:
+    - DBT_PROFILES_DIR
+    - DBT_DATABRICKS_HOST
+    - DBT_DATABRICKS_HTTP_PATH
+
+steps:
+  - id: deps
+    run: uv run dbt deps
+
+  - id: seed_raw
+    run: uv run dbt seed
+    needs: [deps]
+
+  - id: build_silver
+    run: uv run dbt build --select path:models/silver
+    needs: [seed_raw]
+
+  - id: test_silver
+    run: uv run dbt test --select path:models/silver
+    needs: [build_silver]

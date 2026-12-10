@@ -1,0 +1,35 @@
+name: CD — production
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABRICKS_BUNDLE_HOST: ${{ secrets.DATABRICKS_BUNDLE_HOST }}
+      DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+      DATABRICKS_CATALOG: ${{ vars.DBT_PROD_CATALOG }}
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_BUNDLE_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
+      DATABRICKS_CLI_PROFILE: DEFAULT
+      DBT_PROFILES_DIR: ${{ github.workspace }}/profiles
+      DBT_TARGET: prod
+      DBT_DATABRICKS_HOST: ${{ secrets.DBT_DATABRICKS_HOST }}
+      DBT_DATABRICKS_HTTP_PATH: ${{ secrets.DBT_DATABRICKS_HTTP_PATH }}
+      DBT_DATABRICKS_TOKEN: ${{ secrets.DBT_DATABRICKS_TOKEN }}
+      DBT_DATABRICKS_CATALOG: ${{ vars.DBT_PROD_CATALOG }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: databricks/setup-cli@main
+      - run: bash scripts/ci/run_cd_build.sh
+      - run: bash scripts/ci/bundle_deploy.sh prod
+      - run: databricks bundle run store_operations_medallion -t prod
+        continue-on-error: true
