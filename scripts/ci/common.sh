@@ -48,7 +48,15 @@ ci_bundle_validate() {
   if [[ ! -f "${REPO_ROOT}/databricks.local.yml" ]]; then
     cat > "${REPO_ROOT}/databricks.local.yml" <<'EOF'
 # CI stub — developers use a gitignored databricks.local.yml (see databricks.local.example.yml).
-variables: {}
+variables:
+  databricks_host:
+    default: https://example.cloud.databricks.com
+  databricks_cli_profile:
+    default: DEFAULT
+  warehouse_id:
+    default: placeholder
+  catalog:
+    default: dev
 EOF
   fi
   export DATABRICKS_HOST="${DATABRICKS_HOST:-${DATABRICKS_BUNDLE_HOST:-https://example.cloud.databricks.com}}"

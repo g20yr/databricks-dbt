@@ -29,7 +29,8 @@ jobs:
           DATABRICKS_TOKEN: ci-bundle-validate-placeholder
         run: |
           if [[ ! -f databricks.local.yml ]]; then
-            printf '%s\n' '# CI stub' 'variables: {}' > databricks.local.yml
+            cp databricks.local.example.yml databricks.local.yml
+            sed -i 's|YOUR_WORKSPACE|example|g; s|YOUR_SQL_WAREHOUSE_ID|placeholder|g; s|YOUR_NODE_TYPE_ID|i3.xlarge|g; s|YOUR_CLI_PROFILE|DEFAULT|g' databricks.local.yml
           fi
           mkdir -p ~/.databricks
           printf '%s\n' '[DEFAULT]' "host = ${DATABRICKS_HOST}" "token = ${DATABRICKS_TOKEN}" > ~/.databrickscfg
