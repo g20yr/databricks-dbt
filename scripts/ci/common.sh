@@ -26,8 +26,13 @@ ci_quality_gates() {
   local gates_target="${DBT_GATES_TARGET:-gates}"
   uv run dbt parse --target "${gates_target}"
   uv run dbt lint --target "${gates_target}"
-  uv run dbt compile --target "${gates_target}"
-  uv run dbt test --select test_type:unit --target "${gates_target}"
+  if ci_has_warehouse_credentials; then
+    local ci_target="${DBT_TARGET:-ci}"
+    uv run dbt compile --target "${ci_target}"
+    uv run dbt test --select test_type:unit --target "${ci_target}"
+  else
+    echo "No warehouse credentials; skipping dbt compile and unit tests (parse + lint only)."
+  fi
   if find checks -maxdepth 1 -name '*.sql' -print -quit 2>/dev/null | grep -q .; then
     uv run dbt check
   else
