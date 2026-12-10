@@ -45,6 +45,12 @@ ci_bundle_validate() {
     echo "Skipping bundle validate: Databricks CLI not installed."
     return 0
   fi
+  if [[ ! -f "${REPO_ROOT}/databricks.local.yml" ]]; then
+    cat > "${REPO_ROOT}/databricks.local.yml" <<'EOF'
+# CI stub — developers use a gitignored databricks.local.yml (see databricks.local.example.yml).
+variables: {}
+EOF
+  fi
   databricks bundle validate -t dev \
     --var="databricks_host=${DATABRICKS_BUNDLE_HOST:-https://example.cloud.databricks.com}" \
     --var="warehouse_id=${DATABRICKS_WAREHOUSE_ID:-placeholder}" \

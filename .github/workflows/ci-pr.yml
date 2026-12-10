@@ -25,6 +25,9 @@ jobs:
 
       - name: Bundle validate (optional)
         run: |
+          if [[ ! -f databricks.local.yml ]]; then
+            printf '%s\n' '# CI stub' 'variables: {}' > databricks.local.yml
+          fi
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | bash
           export PATH="$HOME/.databricks/bin:$PATH"
           databricks bundle validate -t dev \
