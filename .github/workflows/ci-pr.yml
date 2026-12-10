@@ -54,7 +54,7 @@ jobs:
           enable-cache: true
 
       - name: Restore manifest from main
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: state/main
           key: dbt-manifest-main-${{ github.sha }}
